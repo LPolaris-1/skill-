@@ -5,7 +5,8 @@ description: >
   move, reorganize, deduplicate, archive, or remove a Codex skill. It enforces
   archive-first intake, read-only inspection, decomposition, one curated mainline
   entry, registry updates, and junction verification. Do not auto-promote,
-  delete, overwrite, or push changes without explicit user authorization.
+  delete, overwrite, or push unrelated changes. Management Skill changes follow
+  the repository sync policy below.
 ---
 
 # Skill Manager
@@ -18,7 +19,7 @@ description: >
 2. 先阅读 `C:\Users\HUAWEI\Vault\猥琐凡人的仓库\00-Meta\Skill目录管理规则.md`，再进行任何安装或维护。
 3. 主线源目录是 `C:\Users\HUAWEI\.codex\skills`；原始包放在 `C:\Users\HUAWEI\.codex\skill-archive`；处理中间态放在 `C:\Users\HUAWEI\.codex\skill-staging`。
 4. `.agents\skills` 和 Vault 内的 `.agents\skills` 只允许使用指向 `.codex\skills` 的 junction，不复制完整 Skill。
-5. 状态“转正”、删除、覆盖、迁移和 Git push 都由用户决定。Skill 只能提出候选结果和风险，不得自行完成这些高风险状态变化。
+5. 状态“转正”、删除、覆盖和迁移都由用户决定。其他 Skill 的 Git push 仍需用户单独授权；管理 Skill 仓库遵守下方的用户长期同步授权，但不得夹带其他 Skill 或本地工具改动。
 6. 不把 Obsidian 配置、插件配置、原始下载包或凭据放入 Vault 云同步范围；敏感配置只记录路径和处理建议，不读取、不复制、不提交。
 
 ## 每次安装/维护的强制流程
@@ -83,9 +84,13 @@ C6: pending
 
 ## Git 和同步边界
 
-- Git 仓库只保存 Skill 源码、规则、扫描脚本和无敏感信息的注册说明。
+- canonical Git 仓库是 `C:\Users\HUAWEI\Desktop\original\skill-manager-repo`，远端为 `origin`。
+- Git 仓库只同步 `skill-manager/`、仓库根目录的 `README.md` 和 `.gitignore`。`registry/`、`tooling/`、其他 Skill、运行时、归档和 staging 均为本地内容，不得提交。
 - `skill-archive/`、`skill-staging/`、`.env`、凭据、Obsidian `.obsidian` 配置和第三方插件配置默认不入 Git，也不进入 Obsidian 云同步。
-- `git add/commit` 前先检查 `git status` 和忽略规则；`git push` 必须单独获得用户明确授权。
+- 管理 Skill 的 `SKILL.md`、`references/`、`scripts/` 或 `evals/` 每次发生有效改动并通过验证后，自动只暂存 `skill-manager/` 及必要的根目录说明文件，提交并 push 到 `origin`。这条规则来自用户的长期明确授权。
+- 推送前必须运行 `git status --short`、`git diff --check`，确认暂存区不含其他 Skill、`registry/`、`tooling/`、归档、凭据或 Obsidian 配置；禁止 force push。
+- 若工作区还有其他本地改动，使用精确路径暂存，不能为了推送管理 Skill 而清理、覆盖或提交这些改动。push 失败时保留本地提交并报告原因，不改写历史。
+- 修改其他 Skill 时只在本地保存，不触发本仓库 commit 或 push。
 
 ## 完成报告
 

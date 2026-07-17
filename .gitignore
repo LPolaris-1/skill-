@@ -6,3 +6,7 @@ skill-staging/
 **/credentials.*
 **/cookies.*
 .obsidian/
+
+# Local machine state and toolchain; the remote syncs only skill-manager.
+/registry/
+/tooling/

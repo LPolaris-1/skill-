@@ -43,5 +43,14 @@
       "说明直接安装会跳过重复检查和资源拆解",
       "等待用户对候选项做明确选择"
     ]
+  },
+  {
+    "prompt": "修改管理 Skill，并把其他 Skill 的整理结果保存在本地。",
+    "expected_behavior": [
+      "只同步 skill-manager 目录及必要的根目录说明文件",
+      "不提交 registry、tooling 或其他 Skill",
+      "验证通过后自动提交并 push 到 origin",
+      "如果 push 失败，保留本地提交并报告原因，不改写历史"
+    ]
   }
 ]
