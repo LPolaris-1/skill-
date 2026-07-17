@@ -1,0 +1,49 @@
+--- a/agent_reach/probe.py
++++ b/agent_reach/probe.py
+@@
+-import shutil
++import os
++import shutil
+ import subprocess
+ from dataclasses import dataclass
++from pathlib import Path
+ from typing import Optional, Sequence
+@@
+ _BROKEN_EXIT_CODES = (126, 127)
++
++
++def _prepend_codex_tool_paths() -> None:
++    """Expose the curated Codex toolchain even when the host resets PATH."""
++    root = Path(os.environ.get("CODEX_TOOLS_ROOT", Path.home() / ".codex" / "tools"))
++    candidates = [
++        root / "bin",
++        root / "runtimes" / "agent-reach" / "Scripts",
++        root / "node",
++        root / "gh" / "package" / "bin",
++        root / "ffmpeg" / "package" / "ffmpeg-master-latest-win64-gpl" / "bin",
++        Path(r"C:\Program Files\nodejs"),
++    ]
++    existing = os.environ.get("PATH", "").split(os.pathsep)
++    merged: list[str] = []
++    seen: set[str] = set()
++    for path in candidates:
++        value = str(path)
++        key = value.casefold()
++        try:
++            is_dir = path.is_dir()
++        except OSError:
++            is_dir = False
++        if is_dir and key not in seen:
++            merged.append(value)
++            seen.add(key)
++    for value in existing:
++        if value and value.casefold() not in seen:
++            merged.append(value)
++            seen.add(value.casefold())
++    os.environ["PATH"] = os.pathsep.join(merged)
++    config_path = root / "config" / "mcporter.json"
++    if config_path.is_file():
++        os.environ.setdefault("MCPORTER_CONFIG", str(config_path))
++
++
++_prepend_codex_tool_paths()

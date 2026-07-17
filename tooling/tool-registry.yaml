@@ -1,0 +1,30 @@
+version: 1
+root: C:\Users\HUAWEI\.codex\tools
+entries:
+  - name: agent-reach
+    kind: internet-router
+    entrypoint: C:\Users\HUAWEI\.codex\tools\bin\agent-reach.cmd
+    runtime: C:\Users\HUAWEI\.codex\tools\runtimes\agent-reach
+  - name: tool-doctor
+    kind: toolchain-health-check
+    entrypoint: C:\Users\HUAWEI\.codex\tools\bin\tool-doctor.cmd
+  - name: opencli
+    kind: browser-session-connector
+    entrypoint: C:\Users\HUAWEI\.codex\tools\bin\opencli.cmd
+  - name: mcporter
+    kind: mcp-connector
+    entrypoint: C:\Users\HUAWEI\.codex\tools\bin\mcporter.cmd
+    config: C:\Users\HUAWEI\.codex\tools\config\mcporter.json
+  - name: yt-dlp
+    kind: video-fetcher
+    entrypoint: C:\Users\HUAWEI\.codex\tools\bin\yt-dlp.cmd
+  - name: gh
+    kind: github-cli
+    entrypoint: C:\Users\HUAWEI\.codex\tools\bin\gh.cmd
+  - name: ffmpeg
+    kind: audio-video-converter
+    entrypoint: C:\Users\HUAWEI\.codex\tools\bin\ffmpeg.cmd
+  - name: soffice-convert
+    kind: office-converter
+    entrypoint: C:\Users\HUAWEI\.codex\tools\bin\soffice-convert.cmd
+    executable: D:\libreoffice\program\soffice.exe
