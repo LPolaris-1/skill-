@@ -116,3 +116,63 @@ C6: pending
 ## 完成报告
 
 报告四项：原始包归档位置、拆解出的候选与去重结论、实际进入主线的入口和资源、验证结果及仍需用户决定的事项。不能把“已归档”“已入库”“已转正”混为一谈。
+## Operational Integration Workflow (mandatory)
+
+This procedure applies automatically whenever a skill is installed, migrated, repaired, integrated, deduplicated, or archived.
+
+### Intake and archive first
+
+1. Preserve the original download/package before reading or modifying it.
+2. Record its source, version or intake date, archive path, SHA-256, and status.
+3. Treat the archive as immutable and use it as the rollback source, never as a triggerable mainline skill.
+
+### Read-only inspection and decomposition
+
+Inspect without executing the business workflow. Separate the package into `standards`, `capabilities`, `workflows`, `connectors`, and `resources` (`scripts`, `references`, `assets`, `templates`, `presets`, `examples`, and `modes`). Identify duplicate triggers, overlapping capabilities, bundled runtimes, scattered configuration, external binaries, and dependencies that can be shared.
+
+### User-controlled review before promotion
+
+After inspection, automatically send the user a decomposition review containing each candidate's purpose, trigger scope, dependencies, reusable resources, overlap, and risk. No candidate enters the mainline until the user chooses:
+
+```text
+C1: keep
+C2: merge:<existing-skill>
+C3: resource-only
+C4: archive-only
+C5: reject
+C6: pending
+```
+
+Absent or ambiguous choices remain `pending`. Never auto-promote, auto-merge, auto-delete, or auto-overwrite.
+
+### Canonical integration and shared dependencies
+
+Keep one canonical triggerable entry in `C:\Users\HUAWEI\.codex\skills\<name>`. Put reusable dependencies in:
+
+```text
+C:\Users\HUAWEI\.codex\tools\
+├── bin\                 # stable wrappers and entrypoints
+├── runtimes\<name>\     # named virtual environments or runtimes
+├── config\              # machine-level configuration, never secrets in Git
+└── packages\<name>\     # external binaries and vendor resources
+```
+
+Skills must call stable absolute paths or shared wrappers. Do not leave required tools, configuration, or runtimes scattered in temporary downloads, arbitrary skill folders, workspaces, or synced note folders. A skill-local runtime may remain only as a recorded migration exception until a validated shared replacement exists.
+
+### Safe switch and rollback gate
+
+1. Record the old entrypoint, dependencies, output contract, and minimal working example.
+2. Establish and validate the new shared path before changing the skill reference.
+3. Keep the old implementation until regression tests pass.
+4. Switch the mainline only after validation; otherwise restore the old reference and mark the candidate `pending`.
+5. Do not remove old runtimes, scripts, or resources in the same step as path creation or integration.
+
+Every integration must preserve normal skill usability. If a shared tool is unavailable, fail clearly or fall back to the preserved old path; never silently produce a partial result.
+
+### Required regression matrix
+
+At minimum, verify entrypoint and `SKILL.md` readability, junction/source integrity, dependency imports and runtime version, shared binary/config resolution, return code and timeout behavior, output format and file existence, one representative key value or invariant, and the original minimal example. Document/data skills require an actual conversion or recalculation test; network skills require their health/doctor command with login/API gaps reported.
+
+### Final status and synchronization
+
+Report separately: archived, inspected, decomposed, promoted, merged, resource-only, locally repaired, and pending. State old/new paths, commands, results, risks, and rollback location. Only `skill-manager` and necessary management-repository documentation may be committed and pushed; other skills, shared runtimes, packages, archives, staging areas, credentials, and note-system configuration remain local. Never commit secrets, tokens, cookies, original bundles, or third-party configuration.
