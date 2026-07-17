@@ -27,6 +27,8 @@ description: >
 
 为原始包建立稳定目录：`skill-archive/<skill-name>/<version-or-date>/`。保留原始文件结构，并记录来源、版本（未知则使用日期）、接收时间和哈希。不要修改原始包。
 
+重新盘点已有安装时，运行 `scripts/rearchive_existing_skills.ps1`。它会跳过 `.system` 内置 Skill、只复制用户主线和 Vault 项目专用目录，并将敏感配置排除在归档之外。
+
 ### 2. 只读扫描
 
 运行本 Skill 的 `scripts/inspect_skill_package.ps1`：
