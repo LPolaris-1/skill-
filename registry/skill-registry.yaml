@@ -1,0 +1,13 @@
+skills:
+  - name: skill-manager
+    class: standards
+    status: candidate
+    entrypoint: C:\Users\HUAWEI\.codex\skills\skill-manager\SKILL.md
+    source_archive: C:\Users\HUAWEI\.codex\skill-archive\skill-manager\2026-07-17
+    aliases:
+      - skill intake
+      - skill archive
+      - skill installation management
+    dependencies: []
+    resources:
+      - C:\Users\HUAWEI\.codex\skills\skill-manager\scripts\inspect_skill_package.ps1

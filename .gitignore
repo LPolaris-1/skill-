@@ -1,0 +1,8 @@
+# Raw packages and staging material never belong in Git or Obsidian sync.
+skill-archive/
+skill-staging/
+**/.env
+**/.env.*
+**/credentials.*
+**/cookies.*
+.obsidian/

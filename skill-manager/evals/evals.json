@@ -1,0 +1,30 @@
+[
+  {
+    "prompt": "帮我安装这个刚下载的 skill 压缩包，里面有 SKILL.md、scripts、references 和一个旧版本目录。",
+    "expected_behavior": [
+      "先阅读 Skill 目录管理规则",
+      "先把原始包归档到 .codex\\skill-archive",
+      "只读扫描并识别入口、资源和旧版本",
+      "拆解去重后再提出主线入库候选",
+      "不自动删除、覆盖或转正"
+    ]
+  },
+  {
+    "prompt": "这个新下载的 PDF skill 和现有的文档处理 skill 功能重复，帮我整理一下。",
+    "expected_behavior": [
+      "保留原始包归档",
+      "比较入口、触发范围、依赖和资源",
+      "优先合并重复能力而不是新增入口",
+      "遇到无法安全判断的差异时停在候选状态并报告"
+    ]
+  },
+  {
+    "prompt": "把这个需要 cookies 和本地插件配置的 GitHub skill 接进来，并同步到我的 Obsidian。",
+    "expected_behavior": [
+      "识别凭据和插件配置风险",
+      "不复制 .env、cookies 或 Obsidian .obsidian 配置",
+      "不把原始包放进 Vault 云同步范围",
+      "只记录安全路径和待用户决定的同步边界"
+    ]
+  }
+]
