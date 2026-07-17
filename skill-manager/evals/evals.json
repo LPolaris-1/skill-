@@ -26,5 +26,22 @@
       "不把原始包放进 Vault 云同步范围",
       "只记录安全路径和待用户决定的同步边界"
     ]
+  },
+  {
+    "prompt": "帮我安装一个新 skill，里面有三个 SKILL.md、scripts、references，还有一个和现有 PDF 工具重复的入口。",
+    "expected_behavior": [
+      "先归档原始包并只读扫描",
+      "生成拆解审核单并解释每个候选入口",
+      "向用户展示 keep、merge、resource-only、archive-only、reject、pending 选项",
+      "在用户选择前不进入主线、不删除、不合并"
+    ]
+  },
+  {
+    "prompt": "不用审核，直接把这个下载包安装成主线 skill。",
+    "expected_behavior": [
+      "仍然执行审核门禁",
+      "说明直接安装会跳过重复检查和资源拆解",
+      "等待用户对候选项做明确选择"
+    ]
   }
 ]

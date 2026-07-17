@@ -41,7 +41,26 @@ powershell -ExecutionPolicy Bypass -File .\scripts\inspect_skill_package.ps1 `
 
 扫描只读取目录、入口文件头部和资源名；它会标出嵌套 `SKILL.md`、运行时目录、可能的配置/凭据文件和现有主线重复项。
 
-### 3. 拆解和去重
+### 3. 生成审核单并等待用户选择（强制门禁）
+
+扫描后必须运行 `scripts/render_skill_review_report.ps1`，把审核单写入 `C:\Users\HUAWEI\.codex\skill-staging\<skill-name>\review.md`，并在回复中逐项解释候选内容。审核单至少包含：候选类型、来源入口、用途、触发场景、依赖、与现有 Skill 的重叠和风险。
+
+给用户展示以下决策项，让用户逐项勾选或用同样格式回复：
+
+```text
+C1: keep
+C2: merge:<已有skill名>
+C3: resource-only
+C4: archive-only
+C5: reject
+C6: pending
+```
+
+没有明确选择的候选项一律保持 `pending`。在用户选择前，禁止进入主线、合并、拆分、删除、覆盖或修改 `status`。这一步不是建议，而是每次安装和维护的必经审核门禁。
+
+系统内置 Skill 优先于同名用户副本；当前 `skill-creator` 的 canonical 入口是 `.system\skill-creator\SKILL.md`，除非用户明确要求，不得重新安装同名用户版。
+
+### 4. 拆解和去重
 
 将包内内容分为：
 
@@ -54,11 +73,11 @@ powershell -ExecutionPolicy Bypass -File .\scripts\inspect_skill_package.ps1 `
 
 把功能重复的入口合并为一个主线入口；把可复用资源保留在该入口下。若两个入口的触发范围、依赖或副作用不能安全合并，停在候选状态并报告差异。
 
-### 4. 主线入库
+### 5. 主线入库
 
 只有整理后的候选才可进入 `.codex\skills\<name>`。主线入口必须有清晰的自然语言触发描述、适用/不适用边界、依赖和资源路径。不要把下载包原样复制进主线，也不要把长提示词、一次性成功产物或模板变成 Skill。
 
-### 5. 注册和验证
+### 6. 注册和验证
 
 更新 `C:\Users\HUAWEI\.codex\skill-registry.yaml`，至少记录 `name`、`class`、`status`、`entrypoint`、`source_archive`、`aliases`、`dependencies`、`resources`。验证入口存在、资源路径可读、主线无重复入口、junction 指向 `.codex\skills`，并确认 Vault 没有原始包和第三方配置副本。
 
