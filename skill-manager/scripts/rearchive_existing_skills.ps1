@@ -1,7 +1,7 @@
 param(
-    [string]$MainlinePath = 'C:\Users\HUAWEI\.codex\skills',
+    [string]$MainlinePath = '',
     [string]$ProjectSkillsPath = '',
-    [string]$ArchiveRoot = 'C:\Users\HUAWEI\.codex\skill-archive\existing-skills',
+    [string]$ArchiveRoot = '',
     [string]$OutputPath = '',
     [string]$DateTag = (Get-Date -Format 'yyyy-MM-dd'),
     [string[]]$OnlyNames = @(),
@@ -10,10 +10,28 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
+function Get-CodexHome {
+    if ($env:CODEX_HOME) { return [System.IO.Path]::GetFullPath($env:CODEX_HOME) }
+    return Join-Path ([Environment]::GetFolderPath('UserProfile')) '.codex'
+}
+
+$codexHome = Get-CodexHome
+if (-not $MainlinePath) { $MainlinePath = Join-Path $codexHome 'skills' }
+if (-not $ArchiveRoot) {
+    $ArchiveRoot = Join-Path (Join-Path $codexHome 'skill-archive') 'existing-skills'
+}
+
 if (-not $ProjectSkillsPath) {
-    $ProjectSkillsPath = @(Get-ChildItem -LiteralPath 'C:\Users\HUAWEI\Vault' -Directory -Force |
-        ForEach-Object { Join-Path $_.FullName '.agents\skills' } |
-        Where-Object { Test-Path -LiteralPath $_ -PathType Container } | Select-Object -First 1)[0]
+    $vaultRoot = if ($env:OBSIDIAN_VAULT) {
+        [System.IO.Path]::GetFullPath($env:OBSIDIAN_VAULT)
+    } else {
+        Join-Path ([Environment]::GetFolderPath('UserProfile')) 'Vault'
+    }
+    if (Test-Path -LiteralPath $vaultRoot -PathType Container) {
+        $ProjectSkillsPath = @(Get-ChildItem -LiteralPath $vaultRoot -Directory -Force |
+            ForEach-Object { Join-Path (Join-Path $_.FullName '.agents') 'skills' } |
+            Where-Object { Test-Path -LiteralPath $_ -PathType Container } | Select-Object -First 1)[0]
+    }
 }
 
 function Test-SensitiveRelativePath([string]$RelativePath) {
@@ -47,10 +65,15 @@ function Get-ContentHash($Files, [string]$RootPath) {
     ([System.BitConverter]::ToString($hash) -replace '-', '').ToLowerInvariant()
 }
 
+function Test-LinkItem($Item) {
+    return $Item.LinkType -in @('Junction', 'SymbolicLink') -or
+        (($Item.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0)
+}
+
 function Archive-SkillRoot([string]$SourceRoot, [string]$Scope, [string[]]$SkipNames) {
     if (-not (Test-Path -LiteralPath $SourceRoot -PathType Container)) { return @() }
     $items = @(Get-ChildItem -LiteralPath $SourceRoot -Directory -Force | Where-Object {
-        $_.Name -notin $SkipNames -and $_.LinkType -ne 'Junction' -and
+        $_.Name -notin $SkipNames -and -not (Test-LinkItem $_) -and
         (($OnlyNames.Count -eq 0) -or ($_.Name -in $OnlyNames))
     })
     $results = @()

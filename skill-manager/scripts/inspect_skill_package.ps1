@@ -1,11 +1,16 @@
 param(
     [Parameter(Mandatory = $true)]
     [string]$PackagePath,
-    [string]$MainlinePath = 'C:\Users\HUAWEI\.codex\skills',
+    [string]$MainlinePath = '',
     [string]$OutputPath = ''
 )
 
 $ErrorActionPreference = 'Stop'
+
+function Get-CodexHome {
+    if ($env:CODEX_HOME) { return [System.IO.Path]::GetFullPath($env:CODEX_HOME) }
+    return Join-Path ([Environment]::GetFolderPath('UserProfile')) '.codex'
+}
 
 function Resolve-ExistingPath([string]$PathValue) {
     $resolved = Resolve-Path -LiteralPath $PathValue -ErrorAction Stop
@@ -24,6 +29,8 @@ function Read-SkillHeader([string]$PathValue) {
 }
 
 $package = Resolve-ExistingPath $PackagePath
+$codexHome = Get-CodexHome
+if (-not $MainlinePath) { $MainlinePath = Join-Path $codexHome 'skills' }
 $mainline = $null
 if (Test-Path -LiteralPath $MainlinePath) { $mainline = Resolve-ExistingPath $MainlinePath }
 
@@ -83,7 +90,7 @@ $result = [ordered]@{
 $json = $result | ConvertTo-Json -Depth 8
 if ($OutputPath) {
     $parent = Split-Path -Parent $OutputPath
-    if ($parent -and -not (Test-Path -LiteralPath $parent)) { throw "Output directory does not exist: $parent" }
+    if ($parent) { New-Item -ItemType Directory -Force -Path $parent | Out-Null }
     [System.IO.File]::WriteAllText([System.IO.Path]::GetFullPath($OutputPath), $json, [System.Text.UTF8Encoding]::new($false))
 }
 $json
